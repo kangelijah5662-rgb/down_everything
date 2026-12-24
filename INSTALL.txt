@@ -1,0 +1,18 @@
+下载万物 5.2.0 | Apple silicon | macOS 15+
+
+这是需要首次联网安装组件的应用包。使用本地临时签名，未获 Apple 公证。
+请先核对发布页的 SHA-256。安装 Homebrew，动态网页和存档还需要 Google Chrome。
+打开终端，依次运行以下命令。如果文件夹位置不同，请修改第二行。
+
+/opt/homebrew/bin/brew install uv ffmpeg node
+cd ~/Downloads/down_everything-5.2.0
+zsh setup.command
+
+看到「组件已就绪」后将下载万物.app 拖入应用程序。下载目录为 ~/Downloads/视频保存。
+使用说明、权限和卸载见 docs/GUIDE.zh-CN.md。仅下载有权保存的内容。
+微信视频号为选装功能，会向腾讯元宝发送分享链接，详见手册。
+
+Verify SHA-256 and install Homebrew before running the commands above.
+Network access is required for setup. Ad hoc signed, without Apple notarization.
+Move 下载万物.app to Applications once setup finishes. See README.en.md.
+https://github.com/kangelijah5662-rgb/down_everything
