@@ -1,0 +1,37 @@
+name: Verify Windows public download
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-public-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f327de8fc08c932c23445107e8f9cca825844a9e
+          persist-credentials: false
+      - name: Download anonymously and check the published archive
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $base = 'https://github.com/kangelijah5662-rgb/down_everything/releases/download/v5.2.1'
+          $zip = 'DownEverything-5.2.1-Windows-x64.zip'
+          curl.exe -q --fail --silent --show-error --location --proto '=https' "$base/$zip" -o $zip
+          if ($LASTEXITCODE) { throw "Public download failed" }
+          $digest = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($digest -ne '8e2d7c0763fb94f71c39d847661e95ed284d414c4642ede1de95cc3b3adeed4a') { throw "Unexpected archive" }
+          Write-Host "Verified $zip $digest"
+          Expand-Archive -LiteralPath $zip -DestinationPath "$env:RUNNER_TEMP\公开版"
+      - name: Run the portable build using only the published runtime
+        shell: pwsh
+        run: |
+          $bundle = "$env:RUNNER_TEMP\公开版\DownEverything"
+          $env:Path = "$env:SystemRoot\System32;$env:SystemRoot"
+          $env:NO_PROXY = "*"
+          & "$bundle\runtime\python.exe" -I -X utf8 -B -u windows\smoke.py "$bundle\app"
+          exit $LASTEXITCODE
