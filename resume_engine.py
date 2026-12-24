@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from email.utils import format_datetime, parsedate_to_datetime
-import fcntl
+
 import hashlib
 import itertools
 import json
@@ -12,6 +12,11 @@ import re
 import stat
 import time
 from urllib.parse import urldefrag
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
 
 import httpx
 import resources as web
@@ -69,7 +74,12 @@ def _private(path, folder=False):
     info = path.lstat()
     valid = stat.S_ISDIR(info.st_mode) if folder else (
         stat.S_ISREG(info.st_mode) and info.st_nlink == 1)
-    if not valid or info.st_uid != os.getuid() or info.st_mode & 0o077:
+    if os.name == "nt":
+        # Windows 3.14 uses a user-only ACL on mkdir(mode=0o700).
+        valid = valid and not (info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+    else:
+        valid = valid and info.st_uid == os.getuid() and not (info.st_mode & 0o077)
+    if not valid:
         raise Problem(UNSAFE)
     return info
 
@@ -103,6 +113,19 @@ class Transfer:
             except FileExistsError:
                 pass
             _private(folder, True)
+        if os.name == "nt":
+            lock = self.directory / "transfer.lock"
+            if os.path.lexists(lock):
+                _private(lock)
+            self.lock = os.open(lock, os.O_CREAT | os.O_RDWR | os.O_BINARY, 0o600)
+            try:
+                _private(lock)
+                msvcrt.locking(self.lock, msvcrt.LK_NBLCK, 1)
+            except (OSError, Problem):
+                os.close(self.lock)
+                self.lock = None
+                raise Problem("无法锁定续传缓存，请检查同一链接是否正在下载。")
+            return
         self.lock = os.open(self.directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
             fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -204,7 +227,7 @@ class Transfer:
         tmp = self.directory / "state.tmp"
         tmp.unlink(missing_ok=True)
         with tmp.open("xb") as f:
-            os.fchmod(f.fileno(),0o600)
+            if os.name != "nt": os.fchmod(f.fileno(),0o600)
             f.write(json.dumps(state).encode())
         if path != self.part:
             os.replace(path,self.part)
@@ -218,7 +241,7 @@ class Transfer:
             tmp.unlink(missing_ok=True)
             try:
                 with tmp.open("xb") as f:
-                    os.fchmod(f.fileno(),0o600)
+                    if os.name != "nt": os.fchmod(f.fileno(),0o600)
                     f.write(prefix)
                 self._checkpoint(tmp,len(prefix),hashlib.sha256(prefix))
             finally:
@@ -237,7 +260,7 @@ class Transfer:
         last = self.started
         complete = False
         with path.open("ab" if self.offset else "xb") as out:
-            os.fchmod(out.fileno(),0o600)
+            if os.name != "nt": os.fchmod(out.fileno(),0o600)
             if self.offset and os.fstat(out.fileno()).st_size != count:
                 raise Problem("本地续传文件已变化，请重新下载。")
             try:
@@ -263,6 +286,8 @@ class Transfer:
                 if not complete:
                     if count > self.offset:
                         out.flush()
+                        # Windows cannot rename or unlink an open file.
+                        out.close()
                         self._checkpoint(path,count,digest)
                     if not self.offset:
                         path.unlink(missing_ok=True)

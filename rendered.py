@@ -1,5 +1,6 @@
 """Optional, bounded discovery of resources added by public web pages."""
 import asyncio
+import sys
 import re
 from urllib.parse import urldefrag, urljoin, urlsplit
 
@@ -148,7 +149,7 @@ async def _discover(origin, found):
     async with async_playwright() as pw, httpx.AsyncClient(
         trust_env=False, timeout=3.8, headers={"cookie": ""}, limits=httpx.Limits(max_connections=16)
     ) as client:
-        browser = await pw.chromium.launch(channel="chrome", headless=True, chromium_sandbox=True, timeout=3500)
+        browser = await pw.chromium.launch(channel="msedge" if sys.platform=="win32" else "chrome", headless=True, chromium_sandbox=True, timeout=3500)
         try:
             await _scan(browser, client, origin, found)
         finally:
@@ -257,7 +258,7 @@ def song_page(url, notify):
     result={"html":"","retry":True}
     async def load():
         async with async_playwright() as pw:
-            browser=await pw.chromium.launch(channel="chrome",headless=True,chromium_sandbox=True,timeout=5000)
+            browser=await pw.chromium.launch(channel="msedge" if sys.platform=="win32" else "chrome",headless=True,chromium_sandbox=True,timeout=5000)
             try:
                 for attempt in range(2):
                     if attempt:

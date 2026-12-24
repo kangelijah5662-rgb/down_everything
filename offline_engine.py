@@ -1,5 +1,6 @@
 """Save a public document with a fresh, offline Chromium renderer."""
 import asyncio
+import sys
 import ipaddress
 from pathlib import Path
 import re
@@ -263,7 +264,7 @@ async def _make(link, fmt, emit):
         source.origin, source.document = await source.fetch(link, "document")
         emit("正在加载公开网页的排版和图片…")
         async with async_playwright() as pw:
-            browser = await pw.chromium.launch(channel="chrome", headless=True, chromium_sandbox=True,
+            browser = await pw.chromium.launch(channel="msedge" if sys.platform=="win32" else "chrome", headless=True, chromium_sandbox=True,
                                                timeout=8000, args=["--mute-audio","--disable-background-networking"])
             try:
                 result = await _render(browser, source, fmt, emit)
@@ -298,6 +299,7 @@ def export(link: str, stage: Path, format: str, emit) -> Path:
     except (httpx.HTTPError, httpx.InvalidURL, socket.gaierror):
         raise Problem("暂时无法连接公开网页，请检查网址和网络。") from None
     except Error:
+        if sys.platform == "win32": raise Problem("Edge 未能完成网页导出，请检查浏览器安装。") from None
         raise Problem("Chrome 未能完成网页导出，请检查浏览器安装或尝试其他格式。") from None
     except (OSError, ValueError, KeyError):
         raise Problem("无法写入导出文件，请检查可用空间或换用其他格式。") from None

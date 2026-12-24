@@ -71,7 +71,7 @@ def samples(root):
 
     tone = "anullsrc=r=44100:cl=stereo:d=1.5"
     render("testsrc2=size=320x180:rate=12:duration=1.5", "-f", "lavfi", "-i", tone,
-           "-c:v", "libx264", "-crf", "28", "-c:a", "aac", "-movflags", "+faststart", "clip.mp4")
+           "-c:v", "mpeg4", "-q:v", "5", "-c:a", "aac", "-movflags", "+faststart", "clip.mp4")
     render(tone, "-c:a", "libmp3lame", "tone.mp3")
     render("smptebars=size=320x180", "-frames:v", "1", "cover.jpg")
     render("testsrc=size=320x180", "-frames:v", "1", "dynamic.png")

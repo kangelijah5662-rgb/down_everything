@@ -1,6 +1,7 @@
 """Bounded public image discovery. Never start downloads or follow queued jobs."""
 from pathlib import Path
 import re
+import sys
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from page_items import guess_kind
@@ -90,7 +91,8 @@ def discover(link, execute):
     page, cdns, limit = target
     # -g lists links without resolving intermediary pages. Isolate the cache as
     # well as the config, since a normal gallery-dl cache can contain sessions.
-    args = [str(GALLERY), "--config-ignore", "--cache-file", ":memory:", "--no-input",
+    args = [sys.executable, "-I", "-X", "utf8", "-B", "-m", "gallery_dl"] if sys.platform == "win32" else [str(GALLERY)]
+    args += ["--config-ignore", "--cache-file", ":memory:", "--no-input",
             "--get-urls", "--no-download", "--http-timeout", "6", "--retries", "0",
             "--range", f"1-{limit}", "--", page]
     try:

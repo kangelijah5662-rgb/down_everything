@@ -92,6 +92,9 @@ def clean_text(text):
 def safe_name(name):
     name = clean_text(re.split(r"[/\\]", name)[-1]).strip(" .")
     name = re.sub(r'[:<>|?*"]', "_", name)
+    # Reject Windows device names even with an extension or spaces before a dot.
+    if os.name == "nt" and os.path.isreserved(name):
+        name = "_" + name
     if len(name.encode()) > 200:
         ext = Path(name).suffix[:20]
         name = Path(name).stem.encode()[:120].decode("utf-8", "ignore") + ext

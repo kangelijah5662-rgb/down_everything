@@ -1,6 +1,7 @@
 """Public media only. Sign-in and authenticated downloads stay in Video Grabber."""
 from pathlib import Path
 import json
+import sys
 import re
 from urllib.parse import parse_qs,urlsplit
 import resources as web
@@ -9,6 +10,11 @@ from resources import Problem
 BIN=Path.home()/".local/share/down-everything/5.2/bin"
 YTDLP=BIN/"yt-dlp"
 NODE=Path("/opt/homebrew/bin/node")
+WINDOWS = sys.platform == "win32"
+FFDIR = Path(__file__).resolve().parent.parent / "media" if WINDOWS else Path("/opt/homebrew/bin")
+PYTHON = Path(sys.executable) if WINDOWS else BIN / "python"
+if WINDOWS:
+    NODE = PYTHON.parent / "Lib/site-packages/playwright/driver/node.exe"
 _YT=("youtube.com","youtu.be","youtube-nocookie.com")
 
 def youtube(link):
@@ -37,7 +43,7 @@ def match(link,execute):
     if youtube(link):
         return "Youtube" if video_id(link) else ""
     try:
-        code,out,_=execute([BIN/"python","-I","-B","-c",_LOOKUP],timeout=6,payload=link)
+        code,out,_=execute([PYTHON,"-I","-X","utf8","-B","-c",_LOOKUP],timeout=6,payload=link)
         name=out.strip()
         if (code or name in ("Generic","UnsupportedURL","CommonMistakes","Piracy","Wikimedia")
             or re.search("playlist|user|channel|search|profile|catalog|favorites|collection|series|tab$",name,re.I)):
@@ -47,11 +53,12 @@ def match(link,execute):
         return ""
 
 def args():
-    if not YTDLP.is_file():
+    if not WINDOWS and not YTDLP.is_file():
         raise Problem("未找到音视频下载组件，请检查应用安装。")
-    cmd=[YTDLP,"--ignore-config","--no-plugin-dirs","--no-remote-components",
+    cmd = [PYTHON,"-I","-X","utf8","-B","-m","yt_dlp","--windows-filenames"] if WINDOWS else [YTDLP]
+    cmd+=["--ignore-config","--no-plugin-dirs","--no-remote-components",
          "--no-playlist","--playlist-end","1","--no-cache-dir","--no-progress",
-         "--socket-timeout","12","--match-filters","!is_live","--ffmpeg-location","/opt/homebrew/bin"]
+         "--socket-timeout","12","--match-filters","!is_live","--ffmpeg-location",str(FFDIR)]
     if NODE.is_file():
         cmd.extend(["--js-runtimes","node:"+str(NODE)])
     return cmd
@@ -65,6 +72,7 @@ def reason(link, err):
         return site+" 将这条内容设为私密或仅限会员观看，无法公开下载。"
     if any(word in err for word in ("sign in","log in","login required","logged-in","not a bot","captcha","confirm your age","requires authentication","age-restricted","http error 401")):
         if youtube(link):
+            if WINDOWS: return "YouTube 要求登录或验证。Windows 版仅支持公开链接。"
             return "YouTube 要求登录或验证。请使用上方的 Video Grabber 入口登录并下载。"
         return site+" 要求登录或人机验证，当前无法免登录下载音视频。"
     if "http error 429" in err or "too many requests" in err:

@@ -6,7 +6,12 @@ import urllib.request as request
 
 HOME = Path.home()
 WX = HOME / ".local/share/down-everything/5.2/bin/wx-downloader"
-PROBE = "/opt/homebrew/bin/ffprobe"
+WINDOWS = sys.platform == "win32"
+FFDIR = Path(__file__).resolve().parent.parent / "media" if WINDOWS else Path("/opt/homebrew/bin")
+PROBE = str(FFDIR / ("ffprobe.exe" if WINDOWS else "ffprobe"))
+FFMPEG = str(FFDIR / ("ffmpeg.exe" if WINDOWS else "ffmpeg"))
+# A Windows parent owns the per-task staging directory and cleans up on cancellation.
+STAGE_ROOT = None
 OUTPUT = HOME / "Downloads/视频保存"
 origin = "https://channels.weixin.qq.com"
 RES = Path(__file__).resolve().parents[1] / "Helpers/res-downloader.app/Contents/MacOS/res-downloader"
@@ -61,19 +66,20 @@ def public_preview(ident):
 
 def cancel(*_):
     if running is not None and running.poll() is None:
-        try: os.killpg(running.pid,signal.SIGTERM)
+        try: running.terminate() if WINDOWS else os.killpg(running.pid,signal.SIGTERM)
         except ProcessLookupError: pass
     raise SystemExit(2)
 
 def execute(args,timeout=3600,payload=None,*,live=False):
     global running
     running=subprocess.Popen([str(x) for x in args],stdin=subprocess.PIPE if payload is not None else subprocess.DEVNULL,stdout=None if live else subprocess.PIPE,
-            stderr=subprocess.DEVNULL if live else subprocess.PIPE,start_new_session=True,text=True,errors="replace")
+            stderr=subprocess.DEVNULL if live else subprocess.PIPE,start_new_session=not WINDOWS, text=True, encoding="utf-8", errors="replace",
+            creationflags=subprocess.CREATE_NO_WINDOW if WINDOWS else 0)
     try:
         out,err=running.communicate(input=payload,timeout=timeout)
         return running.returncode,out,err
     except subprocess.TimeoutExpired:
-        try: os.killpg(running.pid,signal.SIGKILL)
+        try: running.kill() if WINDOWS else os.killpg(running.pid,signal.SIGKILL)
         except ProcessLookupError: pass
         running.wait()
         raise Problem("等待超时，请稍后重试。")
@@ -187,6 +193,13 @@ def publish_file(p,kind,checksum=None):
     elif p.suffix.lower() == ".pdf":
         with p.open("rb") as f:
             if b"%PDF-" not in f.read(1024): raise Problem("网站没有返回有效的 PDF 文件。")
+    if WINDOWS:
+        # Mark the staged file before publishing so the final link inherits MOTW.
+        try:
+            with open(str(p) + ":Zone.Identifier", "w", encoding="ascii") as zone:
+                zone.write("[ZoneTransfer]\nZoneId=3\n")
+        except OSError:
+            raise Problem("无法添加 Windows 下载安全标记，请使用本机 NTFS 文件夹。")
     if sys.platform=="darwin":
         try:
             subprocess.run(["/usr/bin/xattr","-w","com.apple.quarantine",f"0081;{int(time.time()):x};down_everything;",str(p)],
@@ -355,7 +368,7 @@ def youtube_download(link,msg):
         if saved:
             emit("已在下载目录找到完整视频，未重复下载。","ok",saved)
             return
-    with tempfile.TemporaryDirectory(dir=OUTPUT,prefix=".partial-") as d:
+    with tempfile.TemporaryDirectory(dir=STAGE_ROOT or OUTPUT,prefix=".partial-") as d:
         stage=Path(d)
         rc,_,_=execute([media_engine.BIN/"python","-I","-B","-u",Path(__file__).with_name("youtube_direct.py"),
                         ident,stage,msg.get("mode","signed"),"audio" if audio else "video"],timeout=21600,live=True)
@@ -415,7 +428,7 @@ def public_post(link,msg,provider):
         results(link,[dict(kind="video",url=link,name="保存作品视频.mp4",label="原页面视频",
                            route="single-share",size=0)])
         return
-    with tempfile.TemporaryDirectory(dir=OUTPUT,prefix=".partial-") as d:
+    with tempfile.TemporaryDirectory(dir=STAGE_ROOT or OUTPUT,prefix=".partial-") as d:
         stage=Path(d)
         if provider=="bili":
             path,kind=media_download(target,stage,action=="single-audio")
@@ -427,7 +440,7 @@ def public_post(link,msg,provider):
         verify(path)
         if action=="single-audio":
             out=path.with_suffix(".m4a")
-            code,_,_=execute(["/opt/homebrew/bin/ffmpeg","-nostdin","-v","error","-n","-protocol_whitelist","file","-format_whitelist","mov,mp4,m4a,3gp,3g2,mj2,matroska,webm","-i",path,"-map","0:a:0","-vn","-map_metadata","-1","-c:a","aac","-b:a","192k",out])
+            code,_,_=execute([FFMPEG,"-nostdin","-v","error","-n","-protocol_whitelist","file","-format_whitelist","mov,mp4,m4a,3gp,3g2,mj2,matroska,webm","-i",path,"-map","0:a:0","-vn","-map_metadata","-1","-c:a","aac","-b:a","192k",out])
             if code:raise Problem("该视频没有可供提取的音轨。")
             return publish_file(out,"audio")
         publish_file(path,"video")
@@ -447,7 +460,7 @@ def generic(link,msg):
         if provider:return public_post(link,msg,provider)
     if action=="item" and msg.get("route") in ("album-image","mini-file"):
         import public_shares
-        with tempfile.TemporaryDirectory(dir=OUTPUT,prefix=".partial-") as d:
+        with tempfile.TemporaryDirectory(dir=STAGE_ROOT or OUTPUT,prefix=".partial-") as d:
             if msg["route"]=="album-image":
                 path=public_shares.album_file(source,link,Path(d),emit,msg.get("suggested",""))
                 return publish_file(path,"image")
@@ -458,7 +471,7 @@ def generic(link,msg):
         import offline_engine
         kind=msg.get("format")
         if kind not in ("pdf","png","mhtml","md"):raise Problem("请选择存档格式。")
-        with tempfile.TemporaryDirectory(dir=OUTPUT,prefix=".partial-") as d:
+        with tempfile.TemporaryDirectory(dir=STAGE_ROOT or OUTPUT,prefix=".partial-") as d:
             tmp=Path(d)
             result=offline_engine.export(link,tmp,kind,emit)
             if result.resolve().parent!=tmp.resolve() or result.suffix.lower()!="."+kind:raise Problem("网页导出失败。")
@@ -484,7 +497,7 @@ def generic(link,msg):
             html,track=rendered.song_page(secure,emit)
             scan(secure,html,track)
             return
-    with tempfile.TemporaryDirectory(dir=OUTPUT,prefix=".partial-") as d:
+    with tempfile.TemporaryDirectory(dir=STAGE_ROOT or OUTPUT,prefix=".partial-") as d:
         stage=Path(d)
         if action in ("single-video","single-audio") or (action=="batch" and media_engine.match(link,execute)):
             file,kind=media_download(link,stage,action=="single-audio")
@@ -538,13 +551,13 @@ def convert_local(name,mode):
     options={
         "mp3":("audio"," · 音频.mp3",["-map","0:a:0","-vn","-c:a","libmp3lame","-q:a","0"]),
         "wav":("audio"," · 音频.wav",["-map","0:a:0","-vn","-c:a","pcm_s16le"]),
-        "mp4":("video"," · 兼容版.mp4",["-map","0:V:0","-map","0:a:0?","-c:v","libx264","-crf","18","-preset","fast","-pix_fmt","yuv420p","-vf","pad=ceil(iw/2)*2:ceil(ih/2)*2","-c:a","aac","-b:a","192k","-movflags","+faststart"]),
+        "mp4":("video"," · 兼容版.mp4",["-map","0:V:0","-map","0:a:0?","-c:v",*([ "mpeg4","-q:v","3"] if WINDOWS else ["libx264","-crf","18","-preset","fast"]),"-pix_fmt","yuv420p","-vf","pad=ceil(iw/2)*2:ceil(ih/2)*2","-c:a","aac","-b:a","192k","-movflags","+faststart"]),
         "cover":("image"," · 截帧.jpg",["-map","0:V:0","-vf","thumbnail=25","-frames:v","1","-q:v","2"])}
     kind,suffix,args=options[mode]
-    with tempfile.TemporaryDirectory(dir=OUTPUT,prefix=".partial-") as tmp:
+    with tempfile.TemporaryDirectory(dir=STAGE_ROOT or OUTPUT,prefix=".partial-") as tmp:
         target=Path(tmp)/(web.safe_name(path.stem).encode()[:140].decode("utf8","ignore")+suffix)
         emit("正在本机处理媒体，原文件将保留…")
-        rc,_,_=execute(["/opt/homebrew/bin/ffmpeg","-v","error","-nostdin","-n","-protocol_whitelist","file",
+        rc,_,_=execute([FFMPEG,"-v","error","-nostdin","-n","-protocol_whitelist","file",
             "-format_whitelist","mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,mp3,ogg,flac,aac,avi,wav,aiff,mpegts,mpeg","-i",path,
             "-map_metadata","-1",*args,target],timeout=21600)
         if rc:raise Problem("没有找到所需音轨或画面，或当前格式不支持该转换。")
