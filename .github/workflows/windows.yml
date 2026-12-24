@@ -1,0 +1,56 @@
+name: Windows portable
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish tested Windows 5.2.1 on main
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['windows/**']
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          architecture: x64
+      - name: Assemble and test the extracted portable app
+        run: python -X utf8 windows/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-portable
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+  publish:
+    needs: portable
+    if: github.ref == 'refs/heads/main' && (inputs.publish || github.event.head_commit.message == 'Release Windows 5.2.1 portable')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-portable
+          path: dist
+      - name: Verify and publish without replacing any release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum --check SHA256SUMS.txt
+          gh release create v5.2.1 --target "$GITHUB_SHA" --title "下载万物 5.2.1 · Windows x64 便携版" --notes-file ../windows/RELEASE.md ./*.zip SHA256SUMS.txt
