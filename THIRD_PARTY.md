@@ -1,5 +1,7 @@
 # Third-party components
 
+For the portable Windows distribution see [Windows notices](windows/NOTICES.md). The separately installed dependencies below describe the macOS build.
+
 The [MIT license](LICENSE) applies to original project materials. External components keep their own terms. The standard release ships a Swift app, original Python workers, setup scripts and documentation. It installs the following dependencies separately. See [requirements.txt](requirements.txt) and [engines-v4.txt](engines-v4.txt) for versions.
 
 | Component | License reported by the installed Python distribution |

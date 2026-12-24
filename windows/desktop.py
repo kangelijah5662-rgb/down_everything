@@ -89,7 +89,10 @@ class Window:
     def __init__(self, root):
         self.root = root
         root.title("下载万物   ·   Down Everything   5.2.1")
-        root.geometry("950x704")
+        if WIN and (HERE / "download.ico").is_file():
+            root.iconbitmap(str(HERE / "download.ico"))
+        # Keep the input controls available on smaller displays.
+        root.geometry(f"950x{min(704,max(600,root.winfo_screenheight()-96))}")
         root.minsize(810, 600)
         root.configure(bg=BG)
         root.protocol("WM_DELETE_WINDOW", self.close)
@@ -107,6 +110,9 @@ class Window:
         self.filter = tk.StringVar()
         self.filter.trace_add("write", lambda *_: self.render())
         font = "Microsoft YaHei UI" if WIN else "Helvetica"
+        if WIN:
+            # A compact control row at 125% and 150% display scaling.
+            root.tk.call("tk","scaling",min(float(root.tk.call("tk","scaling")),1.53))
         root.option_add("*Font", (font, 10))
         style = ttk.Style()
         style.theme_use("clam")
@@ -163,8 +169,7 @@ class Window:
         button(row,"全选当前",lambda:self.tree.selection_set(self.tree.get_children()),"right")
         ttk.Entry(row,textvariable=self.filter,width=18).pack(side="right",padx=6)
         tk.Label(row,text="筛选",bg=BG,fg=MUTED).pack(side="right")
-        bottom=line(gap=11)
-        bottom.pack_forget()
+        bottom=tk.Frame(root,bg=BG)
         bottom.pack(side="bottom",padx=22,pady=10,fill="x")
         self.fmt=ttk.Combobox(bottom,values=["MP3","WAV","MP4","JPG"],state="readonly",width=7)
         self.fmt.current(0)
@@ -219,7 +224,10 @@ class Window:
             self.status.set("无法打开文件夹")
 
     def convert(self):
-        self.dest.mkdir(parents=True, exist_ok=True)
+        try:
+            self.dest.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            return self.status.set("当前目录无法写入，请更改目录。")
         path=filedialog.askopenfilename(initialdir=self.dest,title="请选择当前保存目录中的音视频文件")
         if not path: return
         if Path(path).parent.resolve()!=self.dest.resolve():
@@ -235,8 +243,6 @@ class Window:
             return "break"
         if not self.job and not self.todo:
             self.clear()
-            self.failed.clear()
-            self.success=0
         self.add(batch)
         return "break"
 
@@ -250,6 +256,7 @@ class Window:
 
     def add(self, jobs):
         if self.job or self.todo: return
+        if not jobs: return
         self.todo.extend(jobs)
         self.paused=False
         self.filter.set("")
@@ -282,6 +289,8 @@ class Window:
         self.failed.clear()
         self.success=0
         self.filter.set("")
+        self.progress["value"]=0
+        self.status.set("就绪   ·   只保存你有权下载的内容")
         self.update()
 
     def render(self):
@@ -347,6 +356,8 @@ class Window:
                 self.root.destroy()
                 return
             self.render()
+            if kind in ("ok","error") and self.tree.get_children():
+                self.tree.see(self.tree.get_children()[-1])
             if not self.todo and kind=="ok":
                 self.status.set(f"已保存 {self.success} 项   ·   失败 {len(self.failed)} 项   ·   {text}")
             self.next()

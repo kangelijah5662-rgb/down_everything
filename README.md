@@ -1,16 +1,29 @@
 # 下载万物 · down_everything
 
-**把网页里的文件挑出来，批量存到 Mac。** 粘贴一个网址，可以直接保存文件，也可以先看清单、筛选再下载。还支持网页存档和本地音视频转换。
+**从网页挑选文件，批量保存到 Windows 或 Mac。** 支持直链下载、网页存档和本地音视频转换。
 
-[**下载 5.2.0 · macOS arm64 ZIP**](https://github.com/kangelijah5662-rgb/down_everything/releases/download/v5.2.0/down_everything-5.2.0-macOS-arm64.zip) · [校验值与发布说明](https://github.com/kangelijah5662-rgb/down_everything/releases/tag/v5.2.0) · [完整使用手册](docs/GUIDE.zh-CN.md) · [English](README.en.md)
+[**下载 Windows 便携版**](https://github.com/kangelijah5662-rgb/down_everything/releases/download/v5.2.1/DownEverything-5.2.1-Windows-x64.zip)　·　[**下载 Mac 版**](https://github.com/kangelijah5662-rgb/down_everything/releases/download/v5.2.0/down_everything-5.2.0-macOS-arm64.zip)　·　[English](README.en.md)
 
-> **Apple 芯片 Mac · macOS 15 或更高版本。** 首次使用需要联网安装组件。应用采用本地临时签名，未经 Apple 公证，系统可能阻止首次启动。无 Intel、Windows 或手机版。
+| 平台 | 怎么开始 | 说明 |
+| --- | --- | --- |
+| Windows 10 / 11 x64 · 5.2.1 | 解压整个 ZIP，双击 `DownEverything.exe` | [使用手册](windows/README.md) · [校验文件](https://github.com/kangelijah5662-rgb/down_everything/releases/download/v5.2.1/SHA256SUMS.txt) |
+| Apple 芯片 Mac · macOS 15+ · 5.2.0 | 先按下方步骤安装组件 | [使用手册](docs/GUIDE.zh-CN.md) · [校验文件](https://github.com/kangelijah5662-rgb/down_everything/releases/download/v5.2.0/SHA256SUMS.txt) |
 
-![下载万物中文界面](docs/zh.png)
+## Windows 快速上手
 
-## 第一次安装
+1. 下载上面的 Windows 便携版，对压缩包点右键，选择「全部解压」。打开 `DownEverything` 文件夹，双击绿色箭头图标的 `DownEverything.exe`。请保留同目录的 app、media 和 runtime 文件夹。
+2. 在上方输入框粘贴链接，每行一个，点「开始下载」。从网页挑选文件时选择「选文件」，按 Ctrl 或 Shift 多选，再点「下载所选」。
+3. 点「打开目录」查看结果。默认保存在 `%USERPROFILE%\Downloads\下载万物`。
 
-1. 下载上面的应用 ZIP 和同一发布页的 `SHA256SUMS.txt`，都放在「下载」目录。在终端运行 `cd ~/Downloads && shasum -a 256 -c SHA256SUMS.txt`，确认显示 `OK` 后解压应用 ZIP。GitHub 的 Source code 压缩包用于自行编译。
+无需安装 Python、FFmpeg 或 Node。网页存档和动态内容识别使用系统 Edge。Windows 首版界面为中文，暂不支持微信视频号或登录复用。EXE 未做商业代码签名，SmartScreen 可能提示未知发布者，请核验来源并保持安全防护开启。[构建和第三方许可](windows/NOTICES.md)
+
+## Mac 安装和使用
+
+首次使用需要联网安装组件。应用采用本地临时签名，未经 Apple 公证，系统可能阻止首次启动。
+
+![下载万物 Mac 中文界面](docs/zh.png)
+
+1. 下载上面的 Mac ZIP 和 [Mac 发布页](https://github.com/kangelijah5662-rgb/down_everything/releases/tag/v5.2.0) 的 `SHA256SUMS.txt`，都放在「下载」目录。在终端运行 `cd ~/Downloads && shasum -a 256 -c SHA256SUMS.txt`，确认显示 `OK` 后解压应用 ZIP。GitHub 的 Source code 压缩包用于自行编译。
 2. 安装 [Homebrew](https://brew.sh/zh-cn/)（默认位置 `/opt/homebrew`）。如要扫描动态页面或存档网页，请安装 [Google Chrome](https://www.google.com/chrome/) 到「应用程序」。
 3. 打开「终端」逐行运行以下命令。若解压目录不同，请把第二行改为实际目录。
 
@@ -41,7 +54,7 @@ https://raw.githubusercontent.com/kangelijah5662-rgb/down_everything/v5.2.0/docs
 
 网站支持取决于页面结构、地区、权限和链接有效期。仅处理自己拥有或获准保存的内容。请遵守来源站点的规则。微信视频号需要另装可选组件，并会将分享链接交给腾讯元宝。YouTube 登录复用默认关闭。详见[支持范围、隐私和卸载](docs/GUIDE.zh-CN.md)。
 
-## 开发和验证
+## Mac 开发和验证
 
 SwiftUI 提供界面和任务状态，Python 组件负责页面识别、下载和校验。默认构建不包含可选的 res-downloader。请安装 Xcode 命令行工具和上面的 Homebrew 依赖，在源码根目录运行以下命令。
 

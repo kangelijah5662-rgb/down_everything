@@ -1,12 +1,22 @@
 # down_everything · 下载万物
 
-Pick files from a webpage, download a list of URLs, archive a public page or convert local media on a Mac. Use the globe control to switch to English.
+Pick files from a webpage, queue URLs, archive a public page or convert local media on Windows and macOS.
 
-[Download 5.2.0 for Apple silicon](https://github.com/kangelijah5662-rgb/down_everything/releases/download/v5.2.0/down_everything-5.2.0-macOS-arm64.zip) · [Release & SHA-256](https://github.com/kangelijah5662-rgb/down_everything/releases/tag/v5.2.0) · [中文手册](docs/GUIDE.zh-CN.md) · [Build & tests](docs/DEVELOPMENT.md)
+[**Windows x64 portable**](https://github.com/kangelijah5662-rgb/down_everything/releases/download/v5.2.1/DownEverything-5.2.1-Windows-x64.zip) · [**Mac Apple silicon**](https://github.com/kangelijah5662-rgb/down_everything/releases/download/v5.2.0/down_everything-5.2.0-macOS-arm64.zip) · [中文首页](README.md)
 
-![English interface](docs/en.png)
+## Windows 10 / 11 x64 · 5.2.1
 
-## Install
+[Check the SHA-256](https://github.com/kangelijah5662-rgb/down_everything/releases/tag/v5.2.1), extract the **entire** portable ZIP and double-click `DownEverything.exe`. Keep the app, runtime and media folders together. No separate Python, FFmpeg or Node install. Dynamic pages and archives use Microsoft Edge. The executable is unsigned. Keep Windows security protections enabled.
+
+The Windows interface is in Chinese. Paste one URL per line, click **开始下载** to start and **打开目录** to show saved files. Use **选文件** for web selection and **下载所选** to download selected rows. No account session reuse or WeChat Channels support in this version. [Windows guide](windows/README.md) · [Build and licenses](windows/NOTICES.md)
+
+## macOS · 5.2.0
+
+[Mac release & SHA-256](https://github.com/kangelijah5662-rgb/down_everything/releases/tag/v5.2.0) · [中文手册](docs/GUIDE.zh-CN.md) · [Build & tests](docs/DEVELOPMENT.md)
+
+![Mac English interface](docs/en.png)
+
+Use the globe control to switch the Mac app to English.
 
 Requires macOS 15+ on Apple silicon, [Homebrew](https://brew.sh) in `/opt/homebrew` and Internet access for setup. Install [Chrome](https://www.google.com/chrome/) in Applications for rendered pages and web archives. Download the application ZIP and SHA256SUMS.txt to Downloads. Run `cd ~/Downloads && shasum -a 256 -c SHA256SUMS.txt`. After an OK result, extract the ZIP and run the following in Terminal.
 

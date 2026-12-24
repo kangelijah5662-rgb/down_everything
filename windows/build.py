@@ -103,7 +103,7 @@ def build(tmp):
              "document_engine gallery_engine").split()
     for module in modules:
         shutil.copy2(ROOT/(module+".py"),product/"app")
-    for f in ("desktop.py","worker.py"):
+    for f in ("desktop.py","worker.py","download.ico"):
         shutil.copy2(WIN/f,product/"app")
     for f in ("LICENSE","requirements.txt","engines-v4.txt"):
         shutil.copy2(ROOT/f,product)
@@ -111,7 +111,7 @@ def build(tmp):
     (product/"使用说明.txt").write_text((WIN/"README.md").read_text(encoding="utf-8"),encoding="utf-8-sig")
     compiler=Path(os.environ["SystemRoot"])/"Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     subprocess.run([compiler,"/nologo","/platform:x64","/target:winexe","/optimize+","/codepage:65001",
-                    "/reference:System.Windows.Forms.dll","/out:"+str(product/"DownEverything.exe"),
+                    "/reference:System.Windows.Forms.dll","/win32icon:"+str(WIN/"download.ico"),"/out:"+str(product/"DownEverything.exe"),
                     WIN/"Launcher.cs"],check=True)
     archive=DIST/(NAME+".zip")
     with zipfile.ZipFile(archive,"x",compression=zipfile.ZIP_DEFLATED,compresslevel=5) as z:

@@ -23,6 +23,10 @@ https://raw.githubusercontent.com/kangelijah5662-rgb/down_everything/v5.2.1/docs
 - 转换时把音视频放在当前保存目录，选择 MP3、WAV、MP4 或 JPG，再点「转换目录内文件」。保留原文件。MP4 使用 MPEG-4 Part 2 和 AAC，JPG 需要视频画面。
 - 直链遇到网络中断时，只有来源支持范围请求和可靠版本标识才有机会续传。强制停止可能丢失进度。重名会加序号。来自公开目录的 SHA-256 如有提供会在保存前验证。
 
+## 验证范围
+
+在 GitHub 的 Windows Server 2025 x64 环境里，从 ZIP 解压并启动程序，用本地测试网页检查了批量下载、动态图片、7 个文件逐字节比对、4 种格式转换、重名保护、错误拦截、取消清理、断点续传和下载来源标记。没有逐台测试 Windows 10 和 11 实机，也没有逐一验证所有在线网站。
+
 ## 安全和排错
 
 这是未购买商业签名的便携版，Windows 可能提示未知发布者。下载前确认仓库名称和版本，核验 SHA256SUMS.txt。可用 PowerShell 的 Get-FileHash 命令核对 ZIP。不要关闭 Defender、SmartScreen 或组织安全策略。无法确认来源时停止运行。
