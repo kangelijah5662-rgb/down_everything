@@ -1,13 +1,29 @@
 # 下载万物 · down_everything
 
-**从网页挑选文件，批量保存到 Windows 或 Mac。** 支持直链下载、网页存档和本地音视频转换。
+**一个网页有几十个附件，只想下载其中的 PDF？** 把页面链接粘贴到「选文件」，按名称或类型筛选，选中需要的文件，一次保存。也能批量处理最多 100 个不同的链接、存档网页、转换本地音视频。
 
 [**下载 Windows 便携版**](https://github.com/kangelijah5662-rgb/down_everything/releases/download/v5.2.1/DownEverything-5.2.1-Windows-x64.zip)　·　[**下载 Mac 版**](https://github.com/kangelijah5662-rgb/down_everything/releases/download/v5.2.0/down_everything-5.2.0-macOS-arm64.zip)　·　[English](README.en.md)
 
 | 平台 | 怎么开始 | 说明 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 · 5.2.1 | 解压整个 ZIP，双击 `DownEverything.exe` | [使用手册](windows/README.md) · [校验文件](https://github.com/kangelijah5662-rgb/down_everything/releases/download/v5.2.1/SHA256SUMS.txt) |
+| Windows 10 22H2 / 11 x64 · 5.2.1 | 解压整个 ZIP，双击 `DownEverything.exe` | [使用手册](windows/README.md) · [校验文件](https://github.com/kangelijah5662-rgb/down_everything/releases/download/v5.2.1/SHA256SUMS.txt) |
 | Apple 芯片 Mac · macOS 15+ · 5.2.0 | 先按下方步骤安装组件 | [使用手册](docs/GUIDE.zh-CN.md) · [校验文件](https://github.com/kangelijah5662-rgb/down_everything/releases/download/v5.2.0/SHA256SUMS.txt) |
+
+## 试一试 · 从 5 个文件中找出 Windows 便携包
+
+![Mac 版操作图解：列出发布页的 5 个文件，搜索 x64，选中唯一匹配的 Windows ZIP](docs/pick-zh.gif)
+
+1. 选择「选文件」，粘贴下面的 GitHub 发布页地址。Windows 点「开始下载」，Mac 默认粘贴后自动识别。
+2. 在「筛选」或「搜索文件」中输入 `x64`。列表里只剩 `DownEverything-5.2.1-Windows-x64.zip`，可以先核对文件名和大小。
+3. 需要这个包时，再选中它并点「下载所选」。**只想试筛选，到第二步就可以停。**
+
+```text
+https://github.com/kangelijah5662-rgb/down_everything/releases/tag/v5.2.1
+```
+
+上图是 Mac 版界面，展示的是该发布页的实际文件清单。其他网站能否列出附件取决于页面结构和访问权限。请只保存你有权下载的内容。
+
+如果它帮你省下了逐个点链接的时间，欢迎在页面顶部点 **Star** 收藏。[反馈问题或建议](https://github.com/kangelijah5662-rgb/down_everything/issues)时，请附上系统版本和操作步骤，并去掉私人链接、账号和密钥。
 
 ## Windows 快速上手
 
@@ -35,7 +51,7 @@ zsh setup.command
 
 4. 看到「组件已就绪」后，把「下载万物.app」拖到「应用程序」并打开。安装脚本、两个依赖清单在安装时须放在一起。系统拦截、组件缺失或需要微信视频号时，请看[安装与排错](docs/GUIDE.zh-CN.md)。
 
-## 用本项目的截图试一次
+### Mac 直链示例
 
 选择「文件直链」，粘贴下方地址。默认自动开始，也可按回车。完成后点文件夹按钮，在 `~/Downloads/视频保存` 找到图片。
 

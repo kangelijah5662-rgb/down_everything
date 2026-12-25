@@ -1,10 +1,29 @@
 # down_everything · 下载万物
 
-Pick files from a webpage, queue URLs, archive a public page or convert local media on Windows and macOS.
+**Need just the PDFs from a page full of attachments?** Paste a supported page URL, filter by name or type, then save your selection in one batch. You can also queue up to 100 distinct URLs, archive public pages and convert local media.
 
 [**Windows x64 portable**](https://github.com/kangelijah5662-rgb/down_everything/releases/download/v5.2.1/DownEverything-5.2.1-Windows-x64.zip) · [**Mac Apple silicon**](https://github.com/kangelijah5662-rgb/down_everything/releases/download/v5.2.0/down_everything-5.2.0-macOS-arm64.zip) · [中文首页](README.md)
 
-## Windows 10 / 11 x64 · 5.2.1
+The Windows ZIP runs after extraction and has a Chinese interface. The Mac app supports English and Chinese and needs a one-time online setup on macOS 15+.
+
+## Try the picker on a GitHub release
+
+![Mac file picker showing five release files, then a search for x64 and the selected Windows ZIP](docs/pick-en.gif)
+
+- Choose **Pick files** (选文件) and paste this release URL. On Windows, click **开始下载**. The Mac app scans on paste by default.
+
+```text
+https://github.com/kangelijah5662-rgb/down_everything/releases/tag/v5.2.1
+```
+
+- Type `x64` into **Search files** (筛选 on Windows). Of the five entries on this release, only `DownEverything-5.2.1-Windows-x64.zip` matches.
+- Stop here to try the filter without downloading. To save the ZIP, select the row and click **Download selected** (下载所选).
+
+The walkthrough uses the Mac interface and the actual release listing. Results on other pages depend on layout and access. Save only content you have permission to download.
+
+If this saved you time, **Star** the repo to find it again. [Report a problem or suggest a feature](https://github.com/kangelijah5662-rgb/down_everything/issues) with your OS version and steps. Remove private links and credentials first.
+
+## Windows 10 22H2 / 11 x64 · 5.2.1
 
 [Check the SHA-256](https://github.com/kangelijah5662-rgb/down_everything/releases/tag/v5.2.1), extract the **entire** portable ZIP and double-click `DownEverything.exe`. Keep the app, runtime and media folders together. No separate Python, FFmpeg or Node install. Dynamic pages and archives use Microsoft Edge. The executable is unsigned. Keep Windows security protections enabled.
 
